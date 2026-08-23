@@ -58,3 +58,17 @@ def test_settings_safe_summary_does_not_expose_private_values(tmp_path: Path) ->
     assert "1abcdefghijklmnopqrstuvwxyzABCDE" not in serialized
     assert "/private/" not in serialized
     assert settings.safe_summary()["as_of_month"] == "2026-05"
+
+
+@pytest.mark.parametrize("client_name", ["unsafe/name", "unsafe:name", "trailing."])
+def test_rejects_client_names_that_are_not_portable_filenames(
+    tmp_path: Path, client_name: str
+) -> None:
+    with pytest.raises(ConfigurationError, match="filename"):
+        Settings.from_values(
+            spreadsheet="1abcdefghijklmnopqrstuvwxyzABCDE",
+            template_file_id="template-file-12345",
+            client_name=client_name,
+            as_of_month=None,
+            output_dir=str(tmp_path),
+        )

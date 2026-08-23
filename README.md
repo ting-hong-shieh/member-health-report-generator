@@ -57,6 +57,24 @@ member-health-report check-config \
 `check-config` validates identifiers, paths, and the optional `YYYY-MM` reporting
 month. It does not contact Google or print private identifier values.
 
+## Generate P4
+
+The private PPTX template must mark exactly two slide-4 objects with stable shape
+names: one chart target and one analysis target. Copy
+`examples/p4-layout.example.json`, replace its bounds, shape names, and colors with
+approved values from the template review, and set `MHR_P4_LAYOUT_PATH` to that local
+file. Do not treat the example coordinates or colors as approved production values.
+
+```bash
+member-health-report generate-p4
+```
+
+The command runs source validation and the single-period readiness gate before it
+creates chart or presentation files. A successful run writes `metrics.json`,
+`page_readiness.json`, `p4_revenue_overview.png`, `run_log.json`, and
+`客戶名_會員健檢簡報.pptx` below the configured output directory. The source template
+is opened read-only and the generated presentation is saved as a separate file.
+
 ## Development checks
 
 ```bash
