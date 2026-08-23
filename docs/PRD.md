@@ -2,435 +2,416 @@
 
 ## Member Health Report Generator
 
-- **Status:** Draft v0.1
-- **Last updated:** 2026-08-23
+- **Status:** Draft v0.2
+- **Last updated:** 2026-08-24
 - **Primary language:** English
 - **Translation:** [`PRD.zh-TW.md`](./PRD.zh-TW.md)
+- **Data contract:** [`DATA_CONTRACT.md`](./DATA_CONTRACT.md)
+- **MVP tracker:** [#6](https://github.com/ting-hong-shieh/member-health-report-generator/issues/6)
 
 ## 1. Document policy
 
 This English file is the main product document. The Traditional Chinese file is a translation for review and communication.
 
-The two files must stay separate. Do not mix full English and Chinese sections in the same file. When the product requirements change, both files should be updated in the same pull request.
+The two languages must stay in separate files. When a requirement changes, both files should be updated in the same pull request.
 
-The English in this document should stay clear and direct. The target level is about CEFR B2. Short sentences are preferred when they improve clarity.
+The English should stay clear and direct. The target level is about CEFR B2. Detailed worksheet and field mappings belong in the data contract, not in long prompts.
 
 ## 2. Product summary
 
 The Member Health Report Generator creates a client presentation from data stored in Google Sheets.
 
-The system reads approved worksheet ranges, checks and transforms the values, creates charts, writes short business analysis, and places the results into a presentation template.
+The system reads approved data, checks the reporting month, calculates metrics, creates charts, writes short business analysis, and places the results into an approved PPTX template.
 
-Google Sheets is the required source of data. The final presentation does not need to be Google Slides. The first delivery format may be PPTX, but the design should allow other output formats later.
+Google Sheets is the required data source. The MVP output is PPTX. Charts are inserted as high-resolution PNG images. They do not need to be native editable chart objects.
 
-Charts may be inserted as high-resolution PNG or SVG files. They do not need to be native editable chart objects in the final presentation.
+The first end-to-end target is slide P4, the revenue overview page. The other managed pages will be added only after P4 is approved.
 
-## 3. Problem statement
+## 3. Confirmed MVP decisions
 
-The current work has several manual steps:
+1. Google Sheets is the required data source.
+2. The MVP uses read-only OAuth.
+3. The MVP output is PPTX.
+4. Charts are high-resolution PNG images.
+5. The approved PPTX template is stored outside the public repository in Google Drive.
+6. The template is read-only. Each run creates a new output file.
+7. One presentation must use one reporting month, called `as_of_month`.
+8. When the user does not provide a month, the system uses the latest valid month in column E of `【執行】原始自動化報表`.
+9. The user may request another valid historical month.
+10. Every required page must support the selected month. Otherwise, the run stops.
+11. A metric is total by default. Online or offline values are used only when the page rule says so.
+12. Existing Google Sheets charts are design references only. They are not a source of truth.
+13. The output file name is `客戶名_會員健檢簡報.pptx`.
+14. English is the primary documentation language. Traditional Chinese translations stay in separate files.
 
-1. Data is prepared in Google Sheets.
-2. Tables and charts are checked or created.
-3. Charts are copied into a presentation template.
-4. Analysis text is written for the client.
-5. The final deck is reviewed for data and layout errors.
+## 4. Problem statement
 
-Earlier tests tried to copy existing Google Sheets chart objects into Google Slides. This approach created several problems:
+The current report process has several manual steps:
 
-- Existing charts can use many separate data ranges and complex settings.
-- Some charts cannot be exported in a stable way.
-- Google chart IDs and slide object IDs can change when files are copied.
-- Browser automation is not reliable for production work in Sheets and Slides.
-- Google account, permission, and file format issues add setup work.
-- The result is difficult to repeat and maintain.
+1. Prepare or refresh data in Google Sheets.
+2. Check tables and chart values.
+3. Copy charts into a presentation template.
+4. Write short analysis for the client.
+5. Review the final deck for data and layout problems.
 
-The product should avoid these problems. It should read final values from fixed Google Sheets ranges and draw new charts from those values. It should not depend on existing chart objects, chart IDs, or browser clicks.
+Earlier tests tried to copy existing Google Sheets chart objects into Google Slides. This created several problems:
 
-## 4. Product goals
+- Existing charts use complex and sometimes inconsistent source ranges.
+- Some chart objects cannot be exported in a stable way.
+- Chart IDs and slide object IDs can change when files are copied.
+- Browser control is not reliable for production work in Sheets and Slides.
+- Account, permission, and file-format problems add setup work.
+- A report can silently mix pages from different months.
+- Existing chart definitions may contain wrong or shifted ranges.
+
+The product should avoid these risks. It should read values from Google Sheets, apply explicit business rules, draw new charts, and create a new PPTX file without browser automation.
+
+## 5. Product goals
 
 The product should:
 
-1. Read report data from approved Google Sheets ranges.
-2. Keep data calculations and chart rules repeatable.
-3. Create clear, high-resolution charts from the values.
-4. Generate short analysis text only from checked metrics.
-5. Use an existing presentation template and brand rules.
-6. Produce a presentation that a reviewer can check before client use.
-7. Keep client data, credentials, and private files out of the public repository.
-8. Make it easy to add more report pages after the P4 test is approved.
+1. Read approved report data from Google Sheets.
+2. Use one reporting month across the whole deck.
+3. Detect stale, missing, shifted, or invalid data before rendering.
+4. Keep metric calculations repeatable.
+5. Create clear charts that follow the approved brand style.
+6. Generate short analysis from checked metrics only.
+7. Preserve protected parts of the presentation template.
+8. Create a QA result that a non-developer can review.
+9. Keep credentials, client data, private templates, and font files out of the public repository.
+10. Make new report pages easy to add after the P4 golden test is approved.
 
-## 5. Non-goals for the first version
+## 6. Non-goals for the MVP
 
-The first version will not:
+The MVP will not:
 
-- Copy or reverse-engineer existing Google Sheets chart objects.
-- Depend on Google Sheets chart IDs or Google Slides object IDs.
-- Use browser extensions as the main production method.
-- Edit or repair formulas in the source spreadsheet.
-- Build a public web application or software-as-a-service product.
-- Create native editable charts in Google Slides or PowerPoint.
-- Fully automate every report page before the P4 result is approved.
-- Store real client data, Google credentials, or confidential templates in GitHub.
+- copy or reverse-engineer existing Google Sheets chart objects
+- depend on chart IDs or PowerPoint shape IDs as the only locator
+- use browser extensions, browser coordinates, or Google Slides as the main production path
+- edit or repair formulas in the source spreadsheet
+- build a public web application or SaaS product
+- create native editable charts in PowerPoint or Google Slides
+- automate all nine managed pages before P4 is approved
+- send a presentation directly to a client
+- store real client files, OAuth tokens, credentials, private templates, or font files in GitHub
 
-## 6. Users
+## 7. Users
 
-### 6.1 Report operator
+### 7.1 Report operator
 
-The report operator selects the client spreadsheet, report settings, and presentation template. The operator runs the generator and checks the output.
+The operator selects the spreadsheet, client name, template, and optional reporting month. The operator runs the generator and checks the result.
 
-### 6.2 Reviewer
+### 7.2 Reviewer
 
-The reviewer compares the result with the source data and the approved design. The reviewer can reject a page when the numbers, analysis, or layout are wrong.
+The reviewer checks the source values, reporting month, analysis, chart readability, and final layout.
 
-### 6.3 Developer or maintainer
+The system does not require a separate approval step before saving the PPTX. However, a human remains responsible for final client delivery.
 
-The maintainer updates worksheet mappings, chart rules, themes, and output formats. The maintainer should not need to rewrite the full system when one page changes.
+### 7.3 Maintainer
 
-## 7. Main workflow
+The maintainer updates worksheet mappings, page rules, chart themes, and layout settings. A change to one page should not require a rewrite of the whole system.
 
-The expected workflow is:
+## 8. Main workflow
 
-1. The operator selects a client configuration.
-2. The system connects to Google Sheets with read-only access.
-3. The system reads the worksheet names and cell ranges defined in the report specification.
-4. The system checks that required rows, columns, dates, and numeric values are present.
-5. The system transforms the source values into a clean internal data model.
-6. The system calculates approved metrics.
-7. The chart engine creates PNG or SVG chart assets.
-8. The analysis component creates short text from the checked metrics.
-9. The presentation renderer places the chart and text into the approved template.
-10. The system creates a quality-assurance report.
-11. A human reviews the presentation before client delivery.
+1. The operator provides a client name and Google Sheet.
+2. The operator may provide `as_of_month`. If it is missing, the system finds the default month.
+3. The system connects to Google Sheets with read-only OAuth.
+4. The system reads calculation values and display values.
+5. The system checks page readiness for one common month.
+6. The system stops on a required-data error.
+7. The system transforms the source data into typed internal models.
+8. The system calculates approved metrics.
+9. The chart engine creates PNG files.
+10. The analysis engine writes short text from checked metrics.
+11. The system downloads the approved PPTX template from Google Drive.
+12. The presentation renderer creates a new PPTX and updates managed content only.
+13. The QA layer renders and checks the output.
+14. The operator reviews the final presentation.
 
-## 8. Inputs
+## 9. Functional requirements
 
-The system needs the following inputs:
+### FR-1: Read Google Sheets through a stable API
 
-### 8.1 Google Sheets source
+The system must use a Google-supported API with read-only OAuth. Normal report generation must not change the source spreadsheet.
 
-- Spreadsheet URL or spreadsheet ID
-- Worksheet names
-- Fixed cell ranges for each report page
-- Read-only Google authentication
+### FR-2: Read calculation and display values separately
 
-### 8.2 Report specification
+The system must use unformatted values for calculations, joins, charts, and numeric QA.
 
-Each report page needs a separate specification. It should define:
+The system may use formatted values for display text, table output, and human-readable QA.
 
-- Page number or page key
-- Source worksheet and ranges
-- Required fields
-- Data filters and date rules
-- Metric calculations
-- Chart type and series
-- Label rules
-- Analysis focus
-- Text length and font size
-- Layout position and size
+A formatted currency or percentage string must not be the only source for a calculation.
 
-The specification should use a structured format such as YAML or JSON. Business rules should not be hidden inside long prompts.
+### FR-3: Enforce one reporting month
 
-### 8.3 Presentation template
+The system must define one `as_of_month` for the whole presentation.
 
-The operator provides an approved presentation template. The template may be a PPTX file in the first version.
+Before rendering, the system must create a page-readiness result. Every required page must support the selected month.
 
-### 8.4 Theme settings
+Missing required data for the selected month is an error. Optional missing information may be a warning.
 
-The theme should include:
+### FR-4: Use clear period keys
 
-- Main font
-- Fallback font
-- Brand colors
-- Extra chart colors
-- Text colors
-- Font sizes
-- Line, grid, and background rules
+The canonical period key is `(year, month)` or an equivalent date value.
 
-## 9. Outputs
+Mapping strings may be used to check the segment and row. The system must not assume that every month in a Mapping string has two digits.
 
-A successful run should produce:
+Different source blocks must be joined by period keys, not by worksheet row number.
 
-1. A final presentation file.
-2. High-resolution PNG or SVG chart files.
-3. A machine-readable metrics file, such as JSON.
-4. A quality-assurance report with warnings and errors.
-5. A run log that does not contain credentials or sensitive client data.
+### FR-5: Use explicit metric meaning
 
-The final presentation format for the MVP is still an open decision. PPTX is the current recommended option because it avoids browser control and can use the existing template workflow.
+Metrics are total metrics unless the page specification explicitly says online or offline.
 
-## 10. Functional requirements
+For example:
 
-### FR-1: Read data from Google Sheets
+- `revenue` means total revenue.
+- `buyers` means total buyers.
+- `purchase_rate` means total buyers divided by the approved member base.
+- `online_revenue` and `offline_revenue` are separate named metrics.
 
-The system must read values from Google Sheets through an API or another stable Google-supported method.
+The data contract must define the exact field source for each metric.
 
-Access should be read-only. The system must not change the source workbook during normal report generation.
+### FR-6: Validate source data
 
-### FR-2: Use fixed, reviewable mappings
+Before chart creation, the system must check:
 
-Each report page must use approved worksheet names and cell ranges. The mapping must be stored in version control.
+- required worksheets exist
+- expected headers and fields exist
+- periods are valid and unique within a segment
+- required values are numeric
+- source blocks do not shift by one or more months
+- all required pages support `as_of_month`
+- the template matches the expected managed-slide structure
 
-The system must not use existing chart titles, chart IDs, or slide object IDs as the main source mapping.
+The error report must explain what failed and where.
 
-### FR-3: Validate source data
+### FR-7: Create charts from values
 
-Before creating a chart, the system must check:
-
-- Required worksheets exist.
-- Required ranges can be read.
-- Expected columns are present.
-- Date values can be understood.
-- Required numeric values are valid.
-- Missing or invalid values follow an approved rule.
-
-The run must stop or show a clear warning when a serious data problem is found.
-
-### FR-4: Use repeatable calculations
-
-Metric calculations must be implemented in code or structured configuration. The same input should produce the same metric values.
-
-The system should use final values from Google Sheets unless a metric is clearly defined as a calculation in the generator.
-
-### FR-5: Create charts from values
-
-The system must draw new charts from the approved values. It must not export or copy the old Google Sheets chart object.
+The chart engine must draw new charts from approved values. It must not export or copy an old Google Sheets chart object.
 
 Charts must support:
 
-- High-resolution PNG output
-- SVG output when the selected presentation format supports it well
-- Brand fonts and colors
-- Clear legends and axes
-- Rules for showing or hiding data labels
-- Protection against label overlap where possible
+- high-resolution PNG output
+- approved fonts and fallback reporting
+- approved brand and support colors
+- readable legends and axes
+- page-specific data-label rules
+- reduced label density when labels would overlap
+- stable output for the same input
 
-### FR-6: Generate analysis text from checked metrics
+### FR-8: Generate analysis from checked metrics
 
-The analysis component may use a language model, but it must receive structured and checked metrics.
+The analysis component may use a language model, deterministic rules, or a hybrid method.
+
+It must receive structured, checked metrics. It must not read an image and guess the values.
 
 The text must:
 
-- Use only supported facts from the current report data.
-- Follow the page focus.
-- Follow the approved length and tone.
-- Avoid unsupported causes, predictions, or recommendations.
-- Be easy for a human reviewer to edit.
+- use only facts supported by the current report data
+- follow the page focus
+- follow the required length and tone
+- avoid unsupported causes or predictions
+- avoid changing total metrics into online or offline metrics
 
-### FR-7: Render into a template
+### FR-9: Render into an external PPTX template
 
-The renderer must keep approved template elements that are outside the report content area.
+The approved template is stored in Google Drive and is not committed to the public repository.
 
-For each managed page, it must place new chart assets and text in known positions. It should replace only the managed content, not unrelated shapes or pages.
+The system must download it by a configured file reference, treat it as read-only, and create a new PPTX.
 
-### FR-8: Create a quality-assurance result
+The renderer must use the slide number, expected title, layout configuration, and preflight checks. It must not depend only on internal PowerPoint shape IDs.
 
-The system must check at least:
+The renderer must preserve protected template elements such as headers, navigation tabs, logos, footers, and unrelated content.
 
-- All required pages were created.
-- Source ranges were read successfully.
-- Chart files exist and have valid dimensions.
-- Required text is present.
-- Fonts and colors follow the theme where they are controlled by the generator.
-- No chart or text box is outside the slide area.
-- No serious warning is hidden.
+### FR-10: Create a QA result
 
-### FR-9: Protect private information
+The QA result must include:
+
+- selected `as_of_month`
+- page-readiness status
+- source records or ranges used
+- calculation errors and warnings
+- chart files and dimensions
+- font status
+- slide-bound and protected-area checks
+- output file path
+
+The result must be readable by a non-developer.
+
+### FR-11: Protect private information
 
 The public repository must not contain:
 
-- Google API credentials
-- OAuth tokens
-- Service-account keys
-- Real client spreadsheets
-- Real client names or confidential data
-- Confidential company templates without approval
+- OAuth client secrets or tokens
+- service-account keys
+- real client spreadsheets or confidential data
+- the private PPTX template
+- font files
 
-Example files must use fake or anonymized data.
+Tests must use fake or anonymized fixtures.
 
-### FR-10: Support human review
+## 10. Managed page inventory
 
-The first versions must support a human approval step. The system must not send a final deck to a client automatically.
+The full report currently has nine managed pages:
+
+| Page | Topic | MVP status |
+|---|---|---|
+| P4 | Revenue overview | First golden test |
+| P5 | First-time vs existing customer revenue and buyer trends | After P4 approval |
+| P6 | First-time vs existing customer revenue share | After P4 approval |
+| P7 | Current-month registrants vs earlier non-buyers | After P4 approval |
+| P9 | Existing-customer overview | After P4 approval |
+| P10 | Transaction-frequency distribution | After P4 approval |
+| P16 | Existing-customer NASLD trends | After P4 approval |
+| P20 | Transaction-frequency table | After P4 approval |
+| P21 | Transaction-amount table | After P4 approval |
+
+Pages without an approved mapping must not be changed. Pages marked to ignore in the template must not be changed.
 
 ## 11. P4 golden test
 
-P4 is the first end-to-end test. It should prove that the architecture works before other pages are added.
+### 11.1 Page purpose
 
-### 11.1 Source
+P4 explains the brand's overall revenue trend.
 
-- Worksheet: `【會員健檢】全會員`
-- Range 1: `A3:W57`
-- Range 2: `B59:F112`
-
-### 11.2 Page purpose
-
-The page explains the brand's overall revenue trend.
-
-### 11.3 Chart requirements
-
-The page uses a combo chart:
+### 11.2 Required series
 
 - Bars: total member count by month
 - Line 1: total revenue by month
 - Line 2: online revenue by month
 - Line 3: offline revenue by month
 
-Online and offline revenue value labels should be hidden because the chart has many values. The total revenue labels may be shown when they remain readable. Chart text should use about 10-point type. The chart title may be larger when the layout allows it.
+### 11.3 Chart rules
 
-### 11.4 Analysis requirements
+- Use a bar-and-line combo chart.
+- Hide online and offline revenue value labels.
+- Show total revenue labels only when they stay readable.
+- Use about 10-point text inside the chart.
+- Use Noto Sans when available.
+- Use Microsoft JhengHei as the approved fallback.
+- Use the approved brand palette.
+- Use no more than three main data colors, not counting neutral black, white, or gray.
 
-The page needs about three lines of yearly revenue trend analysis. The body text should use 28-point type.
+### 11.4 Analysis rules
 
-The analysis must discuss revenue trends only. It should not add unrelated member or funnel analysis.
+- Write about three lines of revenue-trend analysis.
+- Use 28-point body text in the presentation.
+- Discuss revenue trends only.
+- Use checked metrics only.
+- Do not add unrelated funnel or member analysis.
 
-### 11.5 Font and color requirements
+### 11.5 Template rules
 
-Preferred font:
-
-- Noto Sans
-- Fallback: Microsoft JhengHei
-
-Main colors:
-
-- `#000000`
-- `#FFFFFF`
-- `#9FA0A0`
-- `#EFD251`
-
-Support colors:
-
-- `#434343`
-- `#1155CC`
-- `#008D9C`
-- `#EB0202`
-
-A chart should normally use no more than three main data colors, not counting neutral black, white, or gray.
+- Manage slide 4 only during the P4 MVP.
+- Keep the title `營收趨勢總覽`.
+- Keep the header line, navigation tabs, note, footer, and unrelated shapes.
+- Replace the old analysis text.
+- Insert the new chart in the approved chart area.
+- Fail safely when the slide title or layout preflight does not match.
 
 ### 11.6 P4 acceptance criteria
 
 P4 is accepted when:
 
-1. The system reads both approved ranges directly from Google Sheets.
-2. The chart uses the correct monthly member and revenue series.
-3. The values can be checked against the source cells.
-4. The chart uses the approved font and color rules.
-5. Online and offline revenue labels are hidden.
-6. Important labels do not overlap in a way that blocks reading.
-7. The analysis is about three lines, uses 28-point type, and discusses only revenue trends.
-8. The page fits the approved template without covering protected elements.
-9. The final presentation opens correctly.
-10. The run creates a clear QA result.
+1. The values come from Google Sheets through read-only OAuth.
+2. All series use the same period keys.
+3. Total, online, and offline revenue are not confused.
+4. The selected `as_of_month` is supported.
+5. The chart follows font, color, and label rules.
+6. Important labels do not block reading.
+7. The analysis uses checked metrics and discusses revenue only.
+8. Protected template elements are unchanged.
+9. The new PPTX opens correctly.
+10. The source template is unchanged.
+11. The QA result has no blocking error.
+12. The same input produces the same metric output.
 
-## 12. Proposed product structure
+## 12. Outputs
 
-The proposed system has five parts:
+A successful P4 run should produce:
 
-1. **Google Sheets connector** — reads approved ranges.
-2. **Data and metric layer** — validates and transforms values.
-3. **Chart engine** — creates PNG or SVG charts.
-4. **Analysis engine** — writes short text from checked metrics.
-5. **Presentation renderer** — places assets into the template.
+1. `客戶名_會員健檢簡報.pptx`
+2. a high-resolution P4 PNG chart
+3. a machine-readable metrics file, such as JSON
+4. a page-readiness result
+5. a QA report
+6. a safe run log without credentials or private raw values
 
-A Python implementation is the current recommendation. Possible libraries include the Google Sheets API client, pandas, matplotlib, and python-pptx. The final library choices should be confirmed during the P4 technical design.
+## 13. Delivery plan
 
-## 13. Milestones
+### PR 1: Documentation contract
 
-### M0: PRD review
+- PRD v0.2
+- Data Contract v0.1
+- no production code
 
-- Review this document.
-- Confirm open decisions.
-- Approve the P4 scope.
+### PR 2: Foundation and Google access
 
-### M1: P4 data pipeline
+- Python package and CLI
+- secure configuration
+- read-only OAuth
+- CI and basic tests
 
-- Connect to Google Sheets.
-- Read the two P4 ranges.
-- Validate and transform the data.
-- Produce a checked metrics file.
+### PR 3: Data and metric pipeline
 
-### M2: P4 chart and presentation
+- Google Sheets reader
+- `as_of_month`
+- readiness gate
+- P4 metric model
 
-- Create the combo chart.
-- Add the analysis text.
-- Render P4 in the approved template.
-- Produce the QA report.
+### PR 4: P4 output and QA
 
-### M3: Page specification framework
+- P4 chart
+- analysis text
+- PPTX rendering
+- golden and presentation checks
 
-- Define a standard YAML or JSON format.
-- Add one page at a time after review.
-- Keep each page's source, chart, text, and layout rules separate.
+Work on the other eight managed pages starts after P4 is approved.
 
-### M4: Full report
+## 14. Main risks and controls
 
-- Add the remaining approved report pages.
-- Run full-deck visual and data QA.
-- Document the operator workflow.
+### Risk: Source sheets change
 
-### M5: Optional integrations
+**Control:** Check sheet names, headers, field types, and period uniqueness before rendering.
 
-Possible later work includes:
+### Risk: Different pages use different months
 
-- Google Slides output
-- Google Drive upload
-- Gemini, GPT, or another agent interface
-- A command-line tool for colleagues
-- A simple internal user interface
+**Control:** Use one `as_of_month` and a blocking page-readiness gate.
 
-These are not required for the P4 MVP.
+### Risk: Total and online fields are confused
 
-## 14. Risks and controls
-
-### Risk: Google Sheets layout changes
-
-A worksheet, range, or column may change.
-
-**Control:** Validate names and schemas before report generation. Keep mappings in version control.
-
-### Risk: Wrong values are used
-
-A range may contain formulas, formatted text, missing data, or an incomplete month.
-
-**Control:** Define whether each field uses raw values or displayed values. Add data checks and a visible QA report.
+**Control:** Use explicit metric names and test field mappings.
 
 ### Risk: Charts become hard to read
 
-Long time series can create crowded labels.
+**Control:** Use page-level label rules and image QA.
 
-**Control:** Use clear label rules, reduce label density, and review chart images before final rendering.
+### Risk: The analysis adds unsupported claims
 
-### Risk: The language model adds unsupported claims
+**Control:** Give the analysis engine checked metrics only and keep strict page rules.
 
-Generated text may explain causes that are not in the data.
+### Risk: Template changes break layout
 
-**Control:** Give the model only checked metrics and strict writing rules. Require human review.
+**Control:** Run a semantic and layout preflight before modifying the copied file.
 
-### Risk: Client data enters the public repository
+### Risk: Private data enters GitHub
 
-Real files may be committed by mistake.
+**Control:** Use `.gitignore`, anonymized fixtures, secret checks, and an external Drive template.
 
-**Control:** Use `.gitignore`, sample data, secret scanning, and a clear data-handling guide.
+### Risk: The preferred font is missing
 
-### Risk: Fonts differ across computers
+**Control:** Check font availability, use the approved fallback, and report it in QA. Font files must not be committed.
 
-The preferred font may not be installed.
+## 15. Open decisions after v0.2
 
-**Control:** Check fonts before rendering and use the approved fallback. Do not commit font files to the repository.
+1. The final Google Drive file ID and access setup for the approved PPTX template.
+2. The exact P4 chart layout coordinates after the first rendered golden test.
+3. Whether the P4 narrative uses deterministic rules, an LLM, or a hybrid method.
+4. The final field mappings for P7, P9, and P16 after total-metric validation.
+5. The full page specifications for P5, P6, P7, P9, P10, P16, P20, and P21.
 
-## 15. Open decisions for review
-
-The following points are not final yet:
-
-1. **MVP presentation format:** Is PPTX approved as the first output format?
-2. **Template:** Which template file is the approved P4 reference, and how will it be provided without publishing confidential content?
-3. **Google authentication:** Should local users use OAuth, or should an internal service account be used?
-4. **Value type:** Should the system read raw numeric values, displayed values, or both for validation?
-5. **Reporting period:** How should the system find the last complete month?
-6. **Missing data:** Should missing values stop the run, create blanks, or show a warning?
-7. **Narrative review:** Must the analysis always be approved by a human before the final deck is saved?
-8. **Chart format:** Should the MVP use PNG for maximum compatibility, SVG for sharp scaling, or both?
-9. **Remaining pages:** What are the approved ranges and rules for the other report pages?
-10. **File naming:** What client, date, and version format should be used for output files?
+These items do not block the documentation PR. They will be resolved in later implementation PRs.
 
 ## 16. Definition of MVP success
 
-The MVP is successful when a reviewer can provide an approved Google Sheet and template, run the P4 pipeline, and receive a correct P4 presentation page plus chart assets, checked metrics, and a QA result without copying charts by hand or controlling Google Slides through browser clicks.
+The MVP is successful when an operator can provide an approved Google Sheet, client name, and configured Drive template, then generate a correct P4 PPTX for one reporting month without copying charts by hand, editing Google Slides, or using browser automation.
