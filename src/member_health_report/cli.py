@@ -74,6 +74,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "generate-p4":
             from member_health_report.drive import DriveDownloadError, DriveTemplateDownloader
             from member_health_report.pptx_renderer import PresentationValidationError
+            from member_health_report.qa import QaValidationError
             from member_health_report.report import generate_p4_report
             from member_health_report.sheets import GoogleSheetsReader
 
@@ -89,7 +90,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     reader=GoogleSheetsReader(credentials=credentials),
                     downloader=DriveTemplateDownloader(credentials=credentials),
                 )
-            except (DriveDownloadError, PresentationValidationError) as error:
+            except (DriveDownloadError, PresentationValidationError, QaValidationError) as error:
                 print(f"error: {error}", file=sys.stderr)
                 return 2
             print("P4 report outputs are ready.")

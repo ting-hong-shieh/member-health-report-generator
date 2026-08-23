@@ -5,7 +5,7 @@ import pytest
 from PIL import Image
 from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE_TYPE
-from pptx.util import Inches
+from pptx.util import Inches, Pt
 
 from member_health_report.fonts import FontSelection
 from member_health_report.layout import Bounds, P4Layout
@@ -19,7 +19,7 @@ def _layout() -> P4Layout:
         chart_shape_name="P4_CHART_MANAGED",
         analysis_shape_name="P4_ANALYSIS_MANAGED",
         chart_bounds=Bounds(0.5, 1.5, 8, 5),
-        analysis_bounds=Bounds(9, 2, 3, 2),
+        analysis_bounds=Bounds(9, 2, 3.8, 2),
         revenue_colors=("#D74B4B", "#E7A33E", "#2F7F78"),
         member_bar_color="#D9D9D9",
     )
@@ -38,9 +38,10 @@ def _template(path: Path, title: str = "營收趨勢總覽") -> None:
     protected = slide.shapes.add_textbox(Inches(0.5), Inches(7), Inches(3), Inches(0.3))
     protected.name = "PROTECTED_FOOTER"
     protected.text = "Protected footer"
+    protected.text_frame.paragraphs[0].font.size = Pt(9)
     chart = slide.shapes.add_shape(1, Inches(0.5), Inches(1.5), Inches(8), Inches(5))
     chart.name = "P4_CHART_MANAGED"
-    analysis = slide.shapes.add_textbox(Inches(9), Inches(2), Inches(3), Inches(2))
+    analysis = slide.shapes.add_textbox(Inches(9), Inches(2), Inches(3.8), Inches(2))
     analysis.name = "P4_ANALYSIS_MANAGED"
     analysis.text = "Old analysis"
     presentation.save(str(path))

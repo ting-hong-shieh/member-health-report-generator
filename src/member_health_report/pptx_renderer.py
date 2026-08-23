@@ -112,6 +112,15 @@ def _write_analysis(
     shape.width = Inches(bounds.width)  # type: ignore[attr-defined]
     shape.height = Inches(bounds.height)  # type: ignore[attr-defined]
     text_frame = shape.text_frame  # type: ignore[attr-defined]
+    inherited_size = next(
+        (
+            run.font.size
+            for paragraph in text_frame.paragraphs
+            for run in paragraph.runs
+            if run.font.size is not None
+        ),
+        Pt(14),
+    )
     text_frame.clear()
     text_frame.word_wrap = True
     text_frame.auto_size = MSO_AUTO_SIZE.NONE
@@ -120,7 +129,7 @@ def _write_analysis(
         paragraph = text_frame.paragraphs[0] if index == 0 else text_frame.add_paragraph()
         paragraph.text = line
         paragraph.font.name = font.family
-        paragraph.font.size = Pt(16)
+        paragraph.font.size = inherited_size
         paragraph.space_after = Pt(6)
 
 

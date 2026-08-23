@@ -1,0 +1,48 @@
+{
+  "header": {
+    "B": "segment",
+    "C": "year",
+    "D": "month",
+    "E": "period_date",
+    "G": "member_count",
+    "P": "online_buyers",
+    "Q": "buyers",
+    "T": "online_revenue",
+    "U": "revenue"
+  },
+  "rows": [
+    {
+      "segment": "全會員",
+      "year": 2026,
+      "month": 3,
+      "period_date": "2026-03-01",
+      "member_count": 1000,
+      "online_buyers": 120,
+      "buyers": 300,
+      "online_revenue": 320000,
+      "revenue": 800000
+    },
+    {
+      "segment": "全會員",
+      "year": 2026,
+      "month": 4,
+      "period_date": "2026-04-01",
+      "member_count": 1050,
+      "online_buyers": 135,
+      "buyers": 325,
+      "online_revenue": 400000,
+      "revenue": 1000000
+    },
+    {
+      "segment": "全會員",
+      "year": 2026,
+      "month": 5,
+      "period_date": "2026-05-01",
+      "member_count": 1120,
+      "online_buyers": 150,
+      "buyers": 350,
+      "online_revenue": 600000,
+      "revenue": 1500000
+    }
+  ]
+}

@@ -34,9 +34,9 @@ def test_narrative_uses_checked_revenue_metrics_only() -> None:
     )
     narrative = build_revenue_narrative(metrics)
     assert narrative.splitlines() == [
-        "2026年5月總營收為 NT$1,500，較前月成長50.0%。",
-        "線上營收占40.0%，線下營收占60.0%。",
-        "近三個月總營收連續上升。",
+        "5月總營收 NT$1,500，月增50.0%。",
+        "線上40.0%，線下60.0%。",
+        "近三月營收連續上升。",
     ]
     assert "會員" not in narrative
 
