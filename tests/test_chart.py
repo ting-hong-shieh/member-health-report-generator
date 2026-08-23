@@ -18,7 +18,7 @@ def _layout() -> P4Layout:
         chart_shape_name="P4_CHART_MANAGED",
         analysis_shape_name="P4_ANALYSIS_MANAGED",
         chart_bounds=Bounds(0.5, 1.5, 8, 5),
-        analysis_bounds=Bounds(9, 2, 3, 2),
+        analysis_bounds=Bounds(9, 2, 3.8, 2),
         revenue_colors=("#D74B4B", "#E7A33E", "#2F7F78"),
         member_bar_color="#D9D9D9",
     )

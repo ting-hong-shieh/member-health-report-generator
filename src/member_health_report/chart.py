@@ -36,6 +36,7 @@ def render_p4_chart(
             members,
             width=0.62,
             color=layout.member_bar_color,
+            alpha=0.55,
             label="會員總數",
             zorder=1,
         )

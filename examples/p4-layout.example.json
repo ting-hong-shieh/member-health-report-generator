@@ -4,15 +4,15 @@
   "chart_shape_name": "P4_CHART_MANAGED",
   "analysis_shape_name": "P4_ANALYSIS_MANAGED",
   "chart_bounds_inches": {
-    "left": 0.8,
+    "left": 0.6,
     "top": 1.5,
-    "width": 8.2,
+    "width": 8.1,
     "height": 5.0
   },
   "analysis_bounds_inches": {
-    "left": 9.3,
+    "left": 9.0,
     "top": 1.8,
-    "width": 3.1,
+    "width": 3.8,
     "height": 2.2
   },
   "revenue_colors": ["#D74B4B", "#E7A33E", "#2F7F78"],

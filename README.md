@@ -71,9 +71,12 @@ member-health-report generate-p4
 
 The command runs source validation and the single-period readiness gate before it
 creates chart or presentation files. A successful run writes `metrics.json`,
-`page_readiness.json`, `p4_revenue_overview.png`, `run_log.json`, and
-`客戶名_會員健檢簡報.pptx` below the configured output directory. The source template
-is opened read-only and the generated presentation is saved as a separate file.
+`page_readiness.json`, `p4_revenue_overview.png`, `qa_report.json`,
+`qa_summary.txt`, `run_log.json`, and `客戶名_會員健檢簡報.pptx` below the configured
+output directory. When LibreOffice and Poppler are installed, it also renders every
+slide below `qa_rendered_slides/` for local review. Missing render tools produce a
+warning; a render failure is blocking. The source template is opened read-only and
+the generated presentation is saved as a separate file.
 
 ## Development checks
 
