@@ -8,11 +8,13 @@ version = "0.1.0"
 description = "Generate the P4 member health report slide from validated Google Sheets data."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
 authors = [{ name = "ting-hong-shieh" }]
 dependencies = [
   "google-api-python-client>=2.179,<3",
   "google-auth-oauthlib>=1.2,<2",
+  "matplotlib>=3.10,<4",
+  "numpy>=1.26,<2",
+  "python-pptx>=1.0,<2",
 ]
 
 [project.optional-dependencies]

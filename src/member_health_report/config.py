@@ -69,6 +69,7 @@ class Settings:
     client_name: str
     as_of_month: date | None
     output_dir: Path
+    p4_layout_path: Path | None = None
     oauth_client_secret_path: Path | None = None
     oauth_token_path: Path | None = None
 
@@ -83,6 +84,7 @@ class Settings:
         output_dir: str | None,
         oauth_client_secret_path: str | None = None,
         oauth_token_path: str | None = None,
+        p4_layout_path: str | None = None,
     ) -> Settings:
         template_id = _required(template_file_id, "template_file_id")
         if _DRIVE_FILE_ID_RE.fullmatch(template_id) is None:
@@ -90,8 +92,10 @@ class Settings:
                 "template_file_id contains unexpected characters or is too short"
             )
         client = _required(client_name, "client_name")
-        if any(char in client for char in "/\\\x00"):
-            raise ConfigurationError("client_name contains a path separator or NUL")
+        if any(char in client for char in '<>:"/\\|?*\x00') or client.endswith((".", " ")):
+            raise ConfigurationError(
+                "client_name contains characters unsafe for an output filename"
+            )
         output = Path(output_dir or "output").expanduser()
         if output.exists() and not output.is_dir():
             raise ConfigurationError("output_dir exists and is not a directory")
@@ -101,6 +105,7 @@ class Settings:
             client_name=client,
             as_of_month=parse_as_of_month(as_of_month),
             output_dir=output,
+            p4_layout_path=_optional_path(p4_layout_path),
             oauth_client_secret_path=_optional_path(oauth_client_secret_path),
             oauth_token_path=_optional_path(oauth_token_path),
         )
@@ -115,6 +120,7 @@ class Settings:
             output_dir=os.getenv("MHR_OUTPUT_DIR"),
             oauth_client_secret_path=os.getenv("MHR_OAUTH_CLIENT_SECRET_PATH"),
             oauth_token_path=os.getenv("MHR_OAUTH_TOKEN_PATH"),
+            p4_layout_path=os.getenv("MHR_P4_LAYOUT_PATH"),
         )
 
     def safe_summary(self) -> dict[str, str | bool | None]:
@@ -126,6 +132,7 @@ class Settings:
             "as_of_month": self.as_of_month.strftime("%Y-%m") if self.as_of_month else None,
             "oauth_client_secret_configured": self.oauth_client_secret_path is not None,
             "oauth_token_configured": self.oauth_token_path is not None,
+            "p4_layout_configured": self.p4_layout_path is not None,
         }
 
 
